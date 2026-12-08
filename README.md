@@ -366,7 +366,7 @@ erDiagram
 - **결제:** PortOne V2 (`@portone/browser-sdk`)
 
 ### AI Chatbot — "크론이"
-- **방식:** **Google Gemini (Flash, `gemini-flash-latest`) 기반 RAG** + **IntentClassifier(의도 분류)**
+- **방식:** **Google Gemini (Flash-Lite, `gemini-3.5-flash-lite`) 기반 RAG** + **IntentClassifier(의도 분류)**
 - **파이프라인:** 의도 분류 → (FAQ 시) ChatbotQa **키워드 검색**으로 후보 추출 → 컨텍스트로 **Gemini 답변 생성**
 - **연동:** Spring Boot 내부에서 Gemini API 직접 호출 (`ChatbotLlmClient` 인터페이스로 추상화 — LLM 교체 용이)
 - **데이터:** 키보드 도메인 QA(MySQL `chatbot_qa`) + 미인식 질문 로그(`UnknownQueryLog`)
@@ -546,7 +546,7 @@ npm run dev
 KoBERT 이식을 중단하고 **Gemini RAG + IntentClassifier** 구조로 재설계했습니다.
 1. **IntentClassifier** 가 LLM 호출 전에 의도를 5갈래로 빠르게 분기 — 인사 / **불만→상담원 연결** / **모호 지칭사→되묻기** / 추천 / FAQ (비용·지연 절감 + 안전장치)
 2. FAQ는 **RAG** — `chatbot_qa`를 **키워드로 검색**해 후보 Q&A를 추출
-3. 후보를 **컨텍스트(systemInstruction)로 Gemini(`gemini-flash-latest`)에 주입**해 도메인에 맞는 자연어 답변 생성
+3. 후보를 **컨텍스트(systemInstruction)로 Gemini(`gemini-3.5-flash-lite`)에 주입**해 도메인에 맞는 자연어 답변 생성
 4. **`ChatbotLlmClient` 인터페이스로 추상화** — 구현체(`GeminiChatbotClient`)만 교체하면 다른 LLM으로 전환 가능
 5. **Spring Boot 내부 직접 호출**(별도 Python 서버 불필요) + 답변 실패 질문을 **`UnknownQueryLog`** 에 저장해 관리자가 QA로 승격하는 **재학습 루프** 구성
 
